@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Huruf & Suku Kata - Kelas 1 MI (Offline Ready)</title>
+
+    <style>
+        /* =========================================================
+           CSS MANDIRI 100% OFFLINE (TANPA INTERNET / CDN EKSTERNAL)
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            color: #1e293b;
+        }
+
+        @media (min-width: 640px) {
+            body { padding: 24px; }
+        }
+
+        /* Canvas Konfeti Offline */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Dekorasi awan latar belakang */
+        .cloud {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 9999px;
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .cloud-1 { width: 128px; height: 48px; top: 40px; left: 32px; opacity: 0.7; }
+        .cloud-2 { width: 192px; height: 64px; top: 96px; right: 40px; opacity: 0.6; }
+        .cloud-3 { width: 160px; height: 56px; bottom: 48px; left: 48px; opacity: 0.6; }
+
+        /* Kontainer Utama Game */
+        .main-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 672px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22);
+            border: 4px solid #ffffff;
+            padding: 20px;
+        }
+        @media (min-width: 640px) {
+            .main-card { padding: 32px; }
+        }
+
+        /* Utilitas Tampilan */
+        .hidden { display: none !important; }
+        .flex-col-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Animasi */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+        .animate-shake { animation: gentleShake 0.4s ease-in-out; }
+
+        @keyframes popBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: popBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        @keyframes bounceTrophy {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-14px); }
+        }
+        .animate-bounce-slow { animation: bounceTrophy 1.4s ease-in-out infinite; }
+
+        /* Gaya Tombol 3D Ceria */
+        .btn-kid {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15), 0 12px 20px rgba(0, 0, 0, 0.1);
+        }
+        .btn-kid:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-kid:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: translateY(4px);
+        }
+
+        /* ================= COVER SCREEN ================= */
+        .cover-section { padding: 16px 0; }
+        .cover-icons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+        @media (min-width: 640px) {
+            .cover-icons { font-size: 3rem; }
+        }
+
+        .cover-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #fbbf24, #fb923c);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            box-shadow: 0 2px 6px rgba(251, 146, 60, 0.35);
+            margin-bottom: 12px;
+            letter-spacing: 0.04em;
+        }
+        @media (min-width: 640px) {
+            .cover-badge { font-size: 0.875rem; }
+        }
+
+        .cover-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #f43f5e, #4f46e5, #10b981);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        @media (min-width: 640px) {
+            .cover-title { font-size: 2.35rem; }
+        }
+
+        .cover-desc {
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+            max-width: 440px;
+            line-height: 1.5;
+        }
+
+        .identity-card {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(135deg, #f0f9ff, #fffbeb, #fff1f2);
+            border: 2px solid #fde68a;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .identity-item {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 10px 16px;
+            border-radius: 16px;
+            border: 1px solid #e0f2fe;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+        .identity-item.school { border-color: #d1fae5; }
+
+        .identity-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #0ea5e9;
+            margin-bottom: 2px;
+        }
+        .identity-item.school .identity-label { color: #059669; }
+
+        .identity-value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .btn-start {
+            background: linear-gradient(90deg, #fb7185, #fbbf24, #34d399);
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 900;
+            padding: 16px 36px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-start:hover { filter: brightness(1.04); }
+
+        /* ================= GAME HEADER & NAV ================= */
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e0f2fe;
+        }
+
+        .header-top-tags {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .btn-cover-back {
+            background: #ffe4e6;
+            color: #be123c;
+            border: none;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+        .btn-cover-back:hover { background: #fecdd3; }
+
+        .school-pill {
+            background: #fef3c7;
+            color: #b45309;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 9999px;
+        }
+
+        .game-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fef9c3;
+            border: 2px solid #fde047;
+            padding: 6px 14px;
+            border-radius: 16px;
+        }
+        .star-icon { font-size: 1.6rem; }
+        .star-value { font-size: 1.4rem; font-weight: 900; color: #a16207; }
+
+        .btn-sound {
+            padding: 10px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+        .btn-sound:hover { background: #bae6fd; }
+
+        /* Mode Navigation */
+        .mode-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .mode-btn {
+            border: none;
+            font-family: inherit;
+            padding: 9px 8px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        @media (min-width: 640px) {
+            .mode-btn { font-size: 0.875rem; padding: 10px 12px; }
+        }
+        .mode-btn:hover { background: #e2e8f0; }
+        .mode-btn.active {
+            background: #6366f1;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.35);
+        }
+
+        /* ================= GAMEPLAY AREA ================= */
+        .progress-meta {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .category-badge {
+            background: #d1fae5;
+            color: #047857;
+            padding: 4px 12px;
+            border-radius: 9999px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #f1f5f9;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #34d399, #14b8a6);
+            transition: width 0.5s ease;
+            width: 10%;
+        }
+
+        .prompt-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #334155;
+        }
+        @media (min-width: 640px) {
+            .question-text { font-size: 1.4rem; }
+        }
+
+        .btn-speak {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fbbf24;
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            box-shadow: 0 4px 8px rgba(251, 191, 36, 0.4);
+            cursor: pointer;
+            font-size: 1.15rem;
+        }
+        .btn-speak:active { transform: scale(0.92); }
+
+        .image-card {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(180deg, #f0f9ff, #eef2ff);
+            border: 4px solid #bae6fd;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            padding: 12px;
+        }
+        @media (min-width: 640px) {
+            .image-card { width: 208px; height: 208px; }
+        }
+
+        .object-emoji {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        @media (min-width: 640px) {
+            .object-emoji { font-size: 5.5rem; }
+        }
+
+        .word-clue {
+            margin-top: 10px;
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            color: #334155;
+            background: #ffffff;
+            padding: 4px 18px;
+            border-radius: 14px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        .clue-blank {
+            color: #f43f5e;
+            font-weight: 900;
+            text-decoration: underline;
+            text-decoration-thickness: 4px;
+            margin: 0 2px;
+        }
+        .clue-correct { color: #059669; }
+
+        /* Feedback Box */
+        .feedback-box {
+            min-height: 52px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            transition: all 0.3s ease;
+        }
+        .feedback-neutral { background: #f0f9ff; color: #0369a1; }
+        .feedback-success { background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; font-weight: 800; }
+        .feedback-warn { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+
+        /* 3 Tombol Pilihan Besar */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        @media (min-width: 640px) {
+            .options-grid { gap: 20px; }
+        }
+
+        .option-btn {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 900;
+            padding: 20px 8px;
+            border-radius: 24px;
+            border-bottom: 5px solid rgba(0, 0, 0, 0.22);
+            letter-spacing: 0.03em;
+        }
+        @media (min-width: 640px) {
+            .option-btn { font-size: 3rem; padding: 24px 12px; }
+        }
+
+        .opt-color-0 { background: linear-gradient(180deg, #fb7185, #f43f5e); }
+        .opt-color-1 { background: linear-gradient(180deg, #38bdf8, #0ea5e9); }
+        .opt-color-2 { background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+        .opt-correct {
+            background: linear-gradient(180deg, #34d399, #16a34a) !important;
+            box-shadow: 0 0 0 4px #86efac, 0 8px 16px rgba(22, 163, 74, 0.3) !important;
+        }
+
+        .footer-reset {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .offline-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #10b981;
+            background: #ecfdf5;
+            padding: 4px 10px;
+            border-radius: 9999px;
+        }
+
+        .btn-reset-link {
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 800;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+        .btn-reset-link:hover { color: #f43f5e; }
+
+        /* ================= RESULT SCREEN ================= */
+        .result-section { padding: 24px 0; }
+        .result-trophy { font-size: 4.5rem; margin-bottom: 12px; }
+        .result-title { font-size: 1.75rem; font-weight: 900; color: #1e293b; margin-bottom: 8px; }
+        .result-desc { color: #475569; font-size: 1rem; margin-bottom: 24px; max-width: 420px; }
+        .final-star-card {
+            background: linear-gradient(90deg, #fef3c7, #fef9c3, #fef3c7);
+            border: 4px solid #fde047;
+            border-radius: 24px;
+            padding: 20px 36px;
+            margin-bottom: 28px;
+        }
+        .final-star-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #854d0e;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .final-star-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #ca8a04;
+        }
+        .btn-play-again {
+            background: linear-gradient(90deg, #34d399, #22c55e);
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 900;
+            padding: 16px 40px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Konfeti Offline -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Dekorasi Latar Belakang -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <!-- Kontainer Utama Game -->
+    <main class="main-card">
+        
+        <!-- Halaman Cover / Pembuka Permainan -->
+        <section id="cover-screen" class="cover-section flex-col-center">
+            <div class="cover-icons animate-float">
+                <span>🎒</span>
+                <span>📚</span>
+                <span>✏️</span>
+                <span>🌟</span>
+            </div>
+
+            <span class="cover-badge">
+                MATA PELAJARAN BAHASA INDONESIA • KELAS 1 MI
+            </span>
+
+            <h1 class="cover-title">
+                Petualangan Huruf & Suku Kata
+            </h1>
+            <p class="cover-desc">
+                Ayo bermain sambil belajar mengenal huruf vokal, konsonan, dan suku kata awal bersama-sama!
+            </p>
+
+            <!-- Kartu Identitas Guru & Sekolah -->
+            <div class="identity-card">
+                <div class="identity-item">
+                    <span class="identity-label">Nama Guru</span>
+                    <span class="identity-value">WULANDARI, S.Pd</span>
+                </div>
+                <div class="identity-item school">
+                    <span class="identity-label">Nama Sekolah</span>
+                    <span class="identity-value">MIN 4 KERINCI</span>
+                </div>
+            </div>
+
+            <button onclick="startGameFromCover()" class="btn-kid btn-start">
+                <span>🚀</span> Mulai Bermain!
+            </button>
+        </section>
+
+        <!-- Kontainer Permainan Utama -->
+        <div id="main-game-wrapper" class="hidden">
+            <header class="game-header">
+                <div>
+                    <div class="header-top-tags">
+                        <button onclick="backToCover()" title="Kembali ke Halaman Cover" class="btn-cover-back">
+                            🏠 Cover
+                        </button>
+                        <span class="school-pill">
+                            MIN 4 KERINCI • Kelas 1 MI
+                        </span>
+                    </div>
+                    <h1 class="game-title">
+                        Belajar Huruf & Suku Kata
+                    </h1>
+                </div>
+
+                <div class="header-controls">
+                    <div class="star-box">
+                        <span class="star-icon">⭐</span>
+                        <span id="star-count" class="star-value">0</span>
+                    </div>
+                    <button id="sound-toggle" onclick="toggleAudio()" title="Matikan/Nyalakan Suara" class="btn-sound">
+                        🔊
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pilihan Mode Materi Belajar -->
+            <nav class="mode-nav" aria-label="Pilih Materi">
+                <button onclick="setMode('all')" id="mode-all" class="mode-btn active">
+                    🌟 Semua Materi
+                </button>
+                <button onclick="setMode('huruf')" id="mode-huruf" class="mode-btn">
+                    🔤 Vokal & Konsonan
+                </button>
+                <button onclick="setMode('sukukata')" id="mode-sukukata" class="mode-btn">
+                    🧩 Suku Kata (Ba-Bo)
+                </button>
+            </nav>
+
+            <!-- Area Bermain -->
+            <section id="game-screen" class="flex-col-center">
+                <div class="progress-meta">
+                    <span id="category-badge" class="category-badge">Huruf Vokal</span>
+                    <span id="question-progress">Soal 1 dari 8</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+
+                <div class="prompt-row">
+                    <h2 id="question-text" class="question-text">
+                        Apa huruf awal dari benda ini?
+                    </h2>
+                    <button onclick="speakCurrentPrompt()" title="Dengarkan Soal" class="btn-speak">
+                        🗣️
+                    </button>
+                </div>
+
+                <div id="image-card" class="image-card">
+                    <div id="object-visual" class="object-emoji animate-float">🍎</div>
+                    <div id="word-clue" class="word-clue">
+                        <span class="clue-blank">_</span>pel
+                    </div>
+                </div>
+
+                <div id="feedback-box" class="feedback-box feedback-neutral">
+                    Pilih salah satu tombol warna-warni di bawah ini! 👇
+                </div>
+
+                <div id="options-container" class="options-grid"></div>
+
+                <div class="footer-reset">
+                    <span class="offline-badge">✅ Siap Offline</span>
+                    <button onclick="restartGame()" class="btn-reset-link">
+                        🔄 Ulangi Permainan
+                    </button>
+                </div>
+            </section>
+
+            <!-- Layar Hasil Akhir -->
+            <section id="result-screen" class="result-section flex-col-center hidden">
+                <div class="result-trophy animate-bounce-slow">🏆</div>
+                <h2 class="result-title">Hebat Sekali! Kamu Selesai!</h2>
+                <p class="result-desc">
+                    Kamu sudah pintar mengenal huruf vokal, konsonan, dan suku kata!
+                </p>
+
+                <div class="final-star-card">
+                    <p class="final-star-label">Total Bintang Kamu</p>
+                    <div class="final-star-row">
+                        <span>⭐</span>
+                        <span id="final-stars">8 / 8</span>
+                    </div>
+                </div>
+
+                <button onclick="restartGame()" class="btn-kid btn-play-again">
+                    <span>🔄</span> Main Lagi Yuk!
+                </button>
+            </section>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * BANK SOAL EDUKASI BAHASA INDONESIA KELAS 1 MI
+         */
+        const questionBank = [
+            // --- HURUF VOKAL ---
+            {
+                id: 1, type: 'huruf', category: 'Huruf Vokal',
+                question: 'Apa huruf vokal awal dari gambar ini?',
+                wordFull: 'Apel', wordClue: '_pel', answer: 'A', options: ['A', 'I', 'U'],
+                emoji: '🍎', speech: 'Apel. Apa huruf awal dari kata Apel?'
+            },
+            {
+                id: 2, type: 'huruf', category: 'Huruf Vokal',
+                question: 'Apa huruf vokal awal dari gambar ini?',
+                wordFull: 'Ikan', wordClue: '_kan', answer: 'I', options: ['E', 'I', 'O'],
+                emoji: '🐟', speech: 'Ikan. Apa huruf awal dari kata Ikan?'
+            },
+            {
+                id: 3, type: 'huruf', category: 'Huruf Vokal',
+                question: 'Apa huruf vokal awal dari gambar ini?',
+                wordFull: 'Ular', wordClue: '_lar', answer: 'U', options: ['A', 'U', 'O'],
+                emoji: '🐍', speech: 'Ular. Apa huruf awal dari kata Ular?'
+            },
+            {
+                id: 4, type: 'huruf', category: 'Huruf Vokal',
+                question: 'Apa huruf vokal awal dari gambar ini?',
+                wordFull: 'Ember', wordClue: '_mber', answer: 'E', options: ['E', 'I', 'U'],
+                emoji: '🪣', speech: 'Ember. Apa huruf awal dari kata Ember?'
+            },
+            {
+                id: 5, type: 'huruf', category: 'Huruf Vokal',
+                question: 'Apa huruf vokal awal dari gambar ini?',
+                wordFull: 'Obat', wordClue: '_bat', answer: 'O', options: ['A', 'E', 'O'],
+                emoji: '💊', speech: 'Obat. Apa huruf awal dari kata Obat?'
+            },
+
+            // --- HURUF KONSONAN ---
+            {
+                id: 6, type: 'huruf', category: 'Huruf Konsonan',
+                question: 'Apa huruf konsonan awal benda ini?',
+                wordFull: 'Topi', wordClue: '_opi', answer: 'T', options: ['T', 'P', 'K'],
+                emoji: '🧢', speech: 'Topi. Apa huruf awal dari kata Topi?'
+            },
+            {
+                id: 7, type: 'huruf', category: 'Huruf Konsonan',
+                question: 'Apa huruf konsonan awal hewan ini?',
+                wordFull: 'Kucing', wordClue: '_ucing', answer: 'K', options: ['M', 'K', 'S'],
+                emoji: '🐱', speech: 'Kucing. Apa huruf awal dari kata Kucing?'
+            },
+            {
+                id: 8, type: 'huruf', category: 'Huruf Konsonan',
+                question: 'Apa huruf konsonan awal benda ini?',
+                wordFull: 'Mobil', wordClue: '_obil', answer: 'M', options: ['B', 'N', 'M'],
+                emoji: '🚗', speech: 'Mobil. Apa huruf awal dari kata Mobil?'
+            },
+
+            // --- SUKU KATA AWAL (BA, BI, BU, BE, BO) ---
+            {
+                id: 9, type: 'sukukata', category: 'Suku Kata Awal (ba-bi-bu-be-bo)',
+                question: 'Lengkapi suku kata awal benda ini!',
+                wordFull: 'Bola', wordClue: '__la', answer: 'bo', options: ['ba', 'bo', 'bu'],
+                emoji: '⚽', speech: 'Bola. Apa suku kata awal dari kata Bola?'
+            },
+            {
+                id: 10, type: 'sukukata', category: 'Suku Kata Awal (ba-bi-bu-be-bo)',
+                question: 'Lengkapi suku kata awal benda ini!',
+                wordFull: 'Buku', wordClue: '__ku', answer: 'bu', options: ['bu', 'bi', 'be'],
+                emoji: '📚', speech: 'Buku. Apa suku kata awal dari kata Buku?'
+            },
+            {
+                id: 11, type: 'sukukata', category: 'Suku Kata Awal (ba-bi-bu-be-bo)',
+                question: 'Lengkapi suku kata awal benda ini!',
+                wordFull: 'Baju', wordClue: '__ju', answer: 'ba', options: ['bo', 'ba', 'bi'],
+                emoji: '👕', speech: 'Baju. Apa suku kata awal dari kata Baju?'
+            },
+            {
+                id: 12, type: 'sukukata', category: 'Suku Kata Awal (ba-bi-bu-be-bo)',
+                question: 'Lengkapi suku kata awal benda ini!',
+                wordFull: 'Bintang', wordClue: '__ntang', answer: 'bi', options: ['be', 'bu', 'bi'],
+                emoji: '⭐', speech: 'Bintang. Apa suku kata awal dari kata Bintang?'
+            },
+            {
+                id: 13, type: 'sukukata', category: 'Suku Kata Awal (ba-bi-bu-be-bo)',
+                question: 'Lengkapi suku kata awal hewan ini!',
+                wordFull: 'Bebek', wordClue: '__bek', answer: 'be', options: ['ba', 'be', 'bo'],
+                emoji: '🦆', speech: 'Bebek. Apa suku kata awal dari kata Bebek?'
+            }
+        ];
+
+        const gentleEncouragements = [
+            "Hampir tepat! Yuk coba perhatikan lagi gambarnya 😊",
+            "Tidak apa-apa, ayo coba pilih tombol yang lain! 💪",
+            "Semangat! Coba ucapkan nama bendanya pelan-pelan 🌟",
+            "Belum tepat sayang, yuk coba sekali lagi! ✨"
+        ];
+
+        const happyPraises = [
+            "Hebat! Jawabanmu benar sekali! 🎉",
+            "Pintar! Kamu dapat 1 bintang! ⭐",
+            "Luar biasa! Kamu cerdas sekali! 👏",
+            "Benar! Yuk lanjut ke soal berikutnya! 🚀"
+        ];
+
+        // State Permainan
+        let currentMode = 'all';
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let starScore = 0;
+        let isAnswering = false;
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        // Elemen DOM
+        const coverScreen = document.getElementById('cover-screen');
+        const mainGameWrapper = document.getElementById('main-game-wrapper');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const starCountEl = document.getElementById('star-count');
+        const categoryBadgeEl = document.getElementById('category-badge');
+        const questionProgressEl = document.getElementById('question-progress');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const objectVisualEl = document.getElementById('object-visual');
+        const wordClueEl = document.getElementById('word-clue');
+        const feedbackBoxEl = document.getElementById('feedback-box');
+        const optionsContainerEl = document.getElementById('options-container');
+        const imageCardEl = document.getElementById('image-card');
+
+        /**
+         * WEB AUDIO API MURNI (100% OFFLINE TANPA LIBRARY EKSTERNAL)
+         */
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startTime, duration, type = 'triangle', volume = 0.25) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.03);
+        }
+
+        function playSuccessSound() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            // Melodi arpeggio ceria: C5 - E5 - G5 - C6
+            playTone(523.25, now, 0.14, 'triangle', 0.25);
+            playTone(659.25, now + 0.1, 0.14, 'triangle', 0.25);
+            playTone(783.99, now + 0.2, 0.14, 'triangle', 0.25);
+            playTone(1046.50, now + 0.3, 0.35, 'triangle', 0.3);
+        }
+
+        function playGentleTryAgainSound() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            // Nada lembut E4 -> C4
+            playTone(329.63, now, 0.2, 'sine', 0.2);
+            playTone(261.63, now + 0.18, 0.35, 'sine', 0.2);
+        }
+
+        function playFanfareSound() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            const times = [0, 0.15, 0.3, 0.45, 0.65, 0.8];
+            notes.forEach((n, i) => playTone(n, now + times[i], 0.25, 'triangle', 0.28));
+        }
+
+        /**
+         * KONFETI CANVAS MANDIRI (100% OFFLINE)
+         */
+        function launchOfflineConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f43f5e', '#38bdf8', '#fbbf24', '#34d399', '#a855f7', '#fb923c'];
+            const particles = Array.from({ length: 90 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                y: canvas.height * 0.55,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 1.2) * 14,
+                size: Math.random() * 8 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 10
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // gravitasi
+                    p.rotation += p.vRot;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 120) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        // Suara Pembaca Kata Offline (Browser Speech Synthesis)
+        function speakText(text) {
+            if (!audioEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.15;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        function speakCurrentPrompt() {
+            if (activeQuestions[currentIndex]) {
+                speakText(activeQuestions[currentIndex].speech);
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('sound-toggle').textContent = audioEnabled ? '🔊' : '🔇';
+            if (!audioEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        /**
+         * LOGIKA PERMAINAN
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`mode-${mode}`).classList.add('active');
+            restartGame();
+        }
+
+        function startGameFromCover() {
+            coverScreen.classList.add('hidden');
+            mainGameWrapper.classList.remove('hidden');
+            playSuccessSound();
+            speakText("Selamat datang di permainan Bahasa Indonesia kelas 1 MI bersama Ibu Wulandari. Ayo kita mulai!");
+            restartGame();
+        }
+
+        function backToCover() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            mainGameWrapper.classList.add('hidden');
+            coverScreen.classList.remove('hidden');
+        }
+
+        function restartGame() {
+            let filtered = questionBank;
+            if (currentMode === 'huruf') {
+                filtered = questionBank.filter(q => q.type === 'huruf');
+            } else if (currentMode === 'sukukata') {
+                filtered = questionBank.filter(q => q.type === 'sukukata');
+            }
+
+            activeQuestions = shuffleArray(filtered).slice(0, 8);
+            currentIndex = 0;
+            starScore = 0;
+            starCountEl.textContent = starScore;
+
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswering = true;
+            const q = activeQuestions[currentIndex];
+
+            categoryBadgeEl.textContent = q.category;
+            questionProgressEl.textContent = `Soal ${currentIndex + 1} dari ${activeQuestions.length}`;
+            const progressPercent = (currentIndex / activeQuestions.length) * 100;
+            progressBarEl.style.width = `${progressPercent}%`;
+
+            questionTextEl.textContent = q.question;
+            objectVisualEl.textContent = q.emoji;
+
+            const clueHtml = q.wordClue.replace(/_+/g, match =>
+                `<span class="clue-blank">${match}</span>`
+            );
+            wordClueEl.innerHTML = clueHtml;
+
+            feedbackBoxEl.className = "feedback-box feedback-neutral";
+            feedbackBoxEl.textContent = "Pilih salah satu tombol warna-warni di bawah ini! 👇";
+
+            optionsContainerEl.innerHTML = '';
+            const shuffledOptions = shuffleArray(q.options);
+
+            shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = opt;
+                btn.className = `btn-kid option-btn opt-color-${idx % 3}`;
+                btn.onclick = () => handleAnswer(opt, btn);
+                optionsContainerEl.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedOption, btnElement) {
+            if (!isAnswering) return;
+            const q = activeQuestions[currentIndex];
+
+            if (selectedOption === q.answer) {
+                isAnswering = false;
+                playSuccessSound();
+
+                starScore += 1;
+                starCountEl.textContent = starScore;
+                starCountEl.parentElement.classList.add('animate-pop');
+                setTimeout(() => starCountEl.parentElement.classList.remove('animate-pop'), 500);
+
+                wordClueEl.innerHTML = `<span class="clue-correct">${q.wordFull}</span>`;
+                imageCardEl.classList.add('animate-pop');
+                setTimeout(() => imageCardEl.classList.remove('animate-pop'), 500);
+
+                btnElement.classList.add('opt-correct');
+                Array.from(optionsContainerEl.children).forEach(b => b.disabled = true);
+
+                const praise = happyPraises[Math.floor(Math.random() * happyPraises.length)];
+                feedbackBoxEl.className = "feedback-box feedback-success";
+                feedbackBoxEl.textContent = praise;
+
+                speakText(`Benar! ${q.wordFull}!`);
+
+                setTimeout(() => {
+                    currentIndex++;
+                    if (currentIndex < activeQuestions.length) {
+                        loadQuestion();
+                    } else {
+                        showFinalResult();
+                    }
+                }, 1700);
+
+            } else {
+                playGentleTryAgainSound();
+
+                btnElement.classList.add('animate-shake');
+                btnElement.disabled = true;
+                setTimeout(() => btnElement.classList.remove('animate-shake'), 450);
+
+                const encouragement = gentleEncouragements[Math.floor(Math.random() * gentleEncouragements.length)];
+                feedbackBoxEl.className = "feedback-box feedback-warn";
+                feedbackBoxEl.textContent = encouragement;
+
+                speakText("Yuk coba lagi!");
+            }
+        }
+
+        function showFinalResult() {
+            progressBarEl.style.width = '100%';
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-stars').textContent = `${starScore} / ${activeQuestions.length}`;
+
+            playFanfareSound();
+            launchOfflineConfetti();
+            speakText(`Hebat sekali! Kamu berhasil mengumpulkan ${starScore} bintang!`);
+        }
+
+        window.onload = function() {
+            restartGame();
+        };
+    </script>
+</body>
+</html>
